@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <script>
+      // 防主题闪烁：首帧前应用已持久化的主题（键/值格式与 theme.js 保持一致）
+      try {
+        var dark = localStorage.getItem('color-scheme') === 'dark'
+        document.documentElement.classList.toggle('dark', dark)
+        document.querySelector('meta[name="color-scheme"]').content = dark ? 'dark' : 'light'
+      } catch (e) {}
+    </script>
+    <title>Theme Toggle Demo — 圆形揭示主题切换</title>
+    <link rel="stylesheet" href="./theme.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <h1>Theme Toggle</h1>
+        <p>View Transitions API · 圆形揭示 · Element Plus 风格</p>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">
+        <svg
+          class="icon-moon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg
+          class="icon-sun"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>点击右上角按钮切换主题</h2>
+        <p>
+          切亮：明亮从按钮处向四周扩散；切暗：黑色从边缘向按钮聚拢。
+          试试快速连点——动画连续、无黑屏、无闪烁，终态与点击次数奇偶严格一致。
+        </p>
+        <div class="row">
+          <button class="btn btn-primary" type="button">主要按钮</button>
+          <button class="btn btn-outline" type="button">描边按钮</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>原生表单控件</h2>
+        <p>color-scheme 让滚动条、输入框、下拉框等浏览器原生 UI 跟随主题。</p>
+        <div class="row">
+          <input type="text" placeholder="输入点什么" aria-label="示例输入框" />
+          <select aria-label="示例下拉框">
+            <option>选项一</option>
+            <option>选项二</option>
+          </select>
+        </div>
+      </section>
+    </main>
+
+    <footer>Chrome 111+ / Edge 111+ / Safari 18+ 支持动画；其他浏览器自动降级为瞬时切换</footer>
+
+    <script type="module">
+      import { toggleSchemeAnimated } from './theme-transition.js'
+
+      const btn = document.getElementById('theme-toggle')
+      btn.addEventListener('click', (e) => {
+        // 键盘触发（Enter/Space，detail=0）无坐标：以按钮中心为动画原点
+        if (e.detail === 0) {
+          const rect = btn.getBoundingClientRect()
+          toggleSchemeAnimated(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        } else {
+          toggleSchemeAnimated(e.clientX, e.clientY)
+        }
+      })
+    </script>
+  </body>
+</html>
